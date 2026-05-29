@@ -556,7 +556,92 @@ export default function AuctionPage() {
         {/* ── COMMIT PANEL ── */}
         {phase === "commit" && account && (
           <div className="card accent" style={{ marginBottom: 16 }}>
-            {(commitments.length > 0 || hasJustCommitted) && commitStep !== "success" ? (
+            {commitStep === "success" ? (
+              <div style={{ textAlign: "center", padding: "16px 8px" }}>
+                <div style={{ fontSize: 48, marginBottom: 16 }}>🎉</div>
+                <h2
+                  style={{
+                    fontFamily: "var(--font-display)",
+                    fontSize: 22,
+                    fontWeight: 800,
+                    color: "var(--green)",
+                    marginBottom: 8,
+                  }}
+                >
+                  Bid Successfully Sealed!
+                </h2>
+                <p style={{ color: "var(--text-secondary)", fontSize: 13, marginBottom: 20, maxWidth: 500, marginLeft: "auto", marginRight: "auto", lineHeight: 1.6 }}>
+                  Your bid of <strong style={{ color: "var(--text-primary)", fontSize: 15 }}>{bidSui} SUI</strong> has been encrypted locally and registered on the Sui blockchain.
+                </p>
+
+                {/* Cryptographic Workflow Progress */}
+                <div
+                  style={{
+                    background: "var(--surface-2)",
+                    border: "1px solid var(--border)",
+                    borderRadius: 8,
+                    padding: 16,
+                    textAlign: "left",
+                    marginBottom: 24,
+                    maxWidth: 500,
+                    marginLeft: "auto",
+                    marginRight: "auto",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 12
+                  }}
+                >
+                  <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13 }}>
+                    <span style={{ color: "var(--green)", fontWeight: "bold" }}>✓</span>
+                    <div>
+                      <span style={{ fontWeight: 600, color: "var(--text-primary)", display: "block" }}>1. Local Encryption Complete (AES-GCM)</span>
+                      <span style={{ fontSize: 11, color: "var(--text-muted)" }}>Your bid amount is sealed in this browser.</span>
+                    </div>
+                  </div>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13 }}>
+                    <span style={{ color: "var(--green)", fontWeight: "bold" }}>✓</span>
+                    <div>
+                      <span style={{ fontWeight: 600, color: "var(--text-primary)", display: "block" }}>2. Decentralized Upload Complete (Walrus)</span>
+                      <span style={{ fontSize: 11, color: "var(--text-muted)" }}>Encrypted payload uploaded securely to Walrus.</span>
+                    </div>
+                  </div>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13 }}>
+                    <span style={{ color: "var(--green)", fontWeight: "bold" }}>✓</span>
+                    <div>
+                      <span style={{ fontWeight: 600, color: "var(--text-primary)", display: "block" }}>3. On-Chain Commit Complete (Sui)</span>
+                      <span style={{ fontSize: 11, color: "var(--text-muted)" }}>Cryptographic commitment hash stored on-chain.</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div style={{ display: "flex", justifyContent: "center", gap: 12 }}>
+                  <button
+                    className="btn btn-primary"
+                    onClick={() => {
+                      setCommitStep("idle");
+                      setHasJustCommitted(true);
+                      setBidSui("");
+                      setShowAnotherBidForm(false);
+                    }}
+                    style={{ padding: "8px 20px", fontSize: 12 }}
+                  >
+                    Got it!
+                  </button>
+                  <button
+                    className="btn btn-outline"
+                    onClick={() => {
+                      setCommitStep("idle");
+                      setHasJustCommitted(true);
+                      setBidSui("");
+                      setShowAnotherBidForm(true);
+                    }}
+                    style={{ padding: "8px 16px", fontSize: 12 }}
+                  >
+                    + Submit Another Bid
+                  </button>
+                </div>
+              </div>
+            ) : (commitments.length > 0 || hasJustCommitted) ? (
               <div>
                 <h2
                   style={{
@@ -574,16 +659,21 @@ export default function AuctionPage() {
                   ✓ You have already submitted a sealed bid commitment for this auction.
                 </div>
 
-
+                <div style={{ background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: 8, padding: 16, marginBottom: 16 }}>
+                  <h4 style={{ fontSize: 13, fontWeight: 700, color: "var(--text-primary)", marginBottom: 6 }}>💡 What happens next?</h4>
+                  <p style={{ fontSize: 12, color: "var(--text-secondary)", lineHeight: 1.5, margin: 0 }}>
+                    Your bid is safely locked. When this <strong>Commit Phase</strong> ends, the <strong>Reveal Phase</strong> starts. You must return here to reveal your bid using the same wallet and browser.
+                  </p>
+                </div>
 
                 <div style={{ marginTop: 24, borderTop: "1px solid var(--border)", paddingTop: 20 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
                     <div>
                       <h4 style={{ fontSize: 14, fontWeight: 600, color: "var(--text-primary)", margin: 0 }}>
-                        Need to submit another bid?
+                        Want to submit another bid?
                       </h4>
                       <p style={{ fontSize: 12, color: "var(--text-muted)", margin: "4px 0 0 0" }}>
-                        You can submit multiple bids and choose which one to reveal later.
+                        Advanced: You can place multiple bids and choose which one to reveal later.
                       </p>
                     </div>
                     <button
@@ -604,7 +694,7 @@ export default function AuctionPage() {
                         transition: "all 0.2s ease"
                       }}
                     >
-                      {showAnotherBidForm ? "✕ Close Form" : "＋ Submit New Bid"}
+                      {showAnotherBidForm ? "✕ Close Form" : "＋ Submit Another Bid"}
                     </button>
                   </div>
 
