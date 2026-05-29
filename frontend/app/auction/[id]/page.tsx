@@ -128,6 +128,51 @@ export default function AuctionPage() {
     loadCommitments();
   }, [loadCommitments]);
 
+  const [localSettled, setLocalSettled] = useState(false);
+
+  const pollUntilSettled = useCallback(() => {
+    let count = 0;
+    const interval = setInterval(async () => {
+      count++;
+      try {
+        const data = await fetchAuction(id);
+        if (data && (data as AuctionData).settled) {
+          setAuction(data as AuctionData);
+          setPhase(getPhase(data as AuctionData));
+          clearInterval(interval);
+        } else if (count >= 10) {
+          clearInterval(interval);
+        }
+      } catch (err) {
+        console.error("Polling error:", err);
+      }
+    }, 3000);
+    return () => clearInterval(interval);
+  }, [id]);
+
+  const pollUntilRevealed = useCallback((commitmentId: string) => {
+    let count = 0;
+    const interval = setInterval(async () => {
+      count++;
+      try {
+        if (account?.address) {
+          const data = await fetchCommitments(account.address);
+          const mine = data.filter((c: any) => c?.auction_id === id);
+          const target = mine.find((c: any) => c.id === commitmentId) as any;
+          if (target && target.revealed) {
+            setCommitments(mine);
+            clearInterval(interval);
+          } else if (count >= 10) {
+            clearInterval(interval);
+          }
+        }
+      } catch (err) {
+        console.error("Polling error:", err);
+      }
+    }, 3000);
+    return () => clearInterval(interval);
+  }, [account, id]);
+
   // Helper to normalize the commitment hash to hex string for comparison
   const normalizeToHex = useCallback((val: unknown): string => {
     if (val instanceof Uint8Array) {
@@ -367,6 +412,7 @@ export default function AuctionPage() {
             setRevealing(false);
             load();
             loadCommitments();
+            pollUntilRevealed(selectedCommit);
           },
           onError: (e) => {
             webAudioSynth.playFailureChime();
@@ -393,9 +439,11 @@ export default function AuctionPage() {
       {
         onSuccess: () => {
           triggerSuccessConfetti();
+          setLocalSettled(true);
           setSettleStatus("✓ Auction settled!");
           setSettling(false);
           load();
+          pollUntilSettled();
         },
         onError: (e) => {
           webAudioSynth.playFailureChime();
@@ -1173,16 +1221,32 @@ export default function AuctionPage() {
             <p style={{ color: "var(--text-secondary)", fontSize: 13, marginBottom: 16 }}>
               Reveal phase has ended. Anyone can settle the auction to transfer the prize to the winner.
             </p>
-            {settleStatus && (
+            {localSettled && (
+              <div className="card green" style={{ marginBottom: 16, borderStyle: "dashed", background: "rgba(16, 185, 129, 0.03)" }}>
+                <p style={{ color: "var(--green)", fontSize: 13, fontWeight: 600 }}>
+                  ✓ Auction has been successfully settled! Waiting for on-chain confirmation...
+                </p>
+              </div>
+            )}
+            {settleStatus && !localSettled && (
               <div className="mono-data" style={{ marginBottom: 12 }}>{settleStatus}</div>
             )}
             <button
               className="btn btn-primary"
               onClick={handleSettle}
-              disabled={settling || isPending}
-              style={{ width: "100%", justifyContent: "center" }}
+              disabled={localSettled || settling || isPending}
+              style={{
+                width: "100%",
+                justifyContent: "center",
+                display: "flex",
+                alignItems: "center",
+                gap: 8,
+                background: localSettled ? "rgba(16, 185, 129, 0.05)" : undefined,
+                borderColor: localSettled ? "var(--green)" : undefined,
+                color: localSettled ? "var(--green)" : undefined,
+              }}
             >
-              {settling ? "Settling…" : "⚖️ Settle & Transfer Prize"}
+              {localSettled ? "✓ AUCTION SETTLED" : settling ? "Settling…" : "⚖️ Settle & Transfer Prize"}
             </button>
           </div>
         )}
