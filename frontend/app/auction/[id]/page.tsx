@@ -24,6 +24,8 @@ import {
 } from "@/lib/crypto";
 import { uploadBlob, fetchBlob } from "@/lib/walrus";
 import { AuctionData } from "@/components/AuctionCard";
+import confetti from "canvas-confetti";
+import { webAudioSynth } from "@/lib/audio";
 
 type Phase = "commit" | "reveal" | "ended" | "settled";
 
@@ -39,6 +41,31 @@ export default function AuctionPage() {
   const { id } = useParams<{ id: string }>();
   const account = useCurrentAccount();
   const { mutate: signAndExecute, isPending } = useSignAndExecuteTransaction();
+
+  const triggerSuccessConfetti = () => {
+    confetti({
+      particleCount: 150,
+      spread: 80,
+      origin: { y: 0.6 }
+    });
+    confetti({
+      particleCount: 50,
+      angle: 60,
+      spread: 55,
+      origin: { x: 0, y: 0.8 }
+    });
+    confetti({
+      particleCount: 50,
+      angle: 120,
+      spread: 55,
+      origin: { x: 1, y: 0.8 }
+    });
+    try {
+      webAudioSynth.playSuccessChime();
+    } catch (e) {
+      console.warn("Failed to play success sound:", e);
+    }
+  };
 
   const [auction,     setAuction]     = useState<AuctionData | null>(null);
   const [phase,       setPhase]       = useState<Phase>("commit");
@@ -245,6 +272,7 @@ export default function AuctionPage() {
         { transaction: tx as any },
         {
           onSuccess: (result) => {
+            triggerSuccessConfetti();
             // Save key + salt locally for reveal step
             // We need the commitment object ID — fetch it from events or use a fallback
             // For simplicity, use txDigest as key during demo
@@ -259,6 +287,7 @@ export default function AuctionPage() {
             loadCommitments();
           },
           onError: (e) => {
+            webAudioSynth.playFailureChime();
             setCommitError(e.message);
             setCommitStatus(null);
             setCommitStep("idle");
@@ -267,6 +296,7 @@ export default function AuctionPage() {
         }
       );
     } catch (e: any) {
+      webAudioSynth.playFailureChime();
       setCommitError(e.message);
       setCommitStatus(null);
       setCommitStep("idle");
@@ -330,11 +360,13 @@ export default function AuctionPage() {
         { transaction: tx as any },
         {
           onSuccess: () => {
+            triggerSuccessConfetti();
             setRevealStatus("✓ Bid revealed successfully!");
             setRevealing(false);
             load();
           },
           onError: (e) => {
+            webAudioSynth.playFailureChime();
             setRevealError(e.message);
             setRevealStatus(null);
             setRevealing(false);
@@ -342,6 +374,7 @@ export default function AuctionPage() {
         }
       );
     } catch (e: any) {
+      webAudioSynth.playFailureChime();
       setRevealError(e.message);
       setRevealStatus(null);
       setRevealing(false);
@@ -356,11 +389,13 @@ export default function AuctionPage() {
       { transaction: tx as any },
       {
         onSuccess: () => {
+          triggerSuccessConfetti();
           setSettleStatus("✓ Auction settled!");
           setSettling(false);
           load();
         },
         onError: (e) => {
+          webAudioSynth.playFailureChime();
           setSettleStatus(`Error: ${e.message}`);
           setSettling(false);
         },

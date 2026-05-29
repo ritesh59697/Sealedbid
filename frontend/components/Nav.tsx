@@ -5,19 +5,30 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ConnectButton, useCurrentAccount } from "@mysten/dapp-kit";
 import "@mysten/dapp-kit/dist/index.css";
+import { ambientMusic } from "@/lib/ambientMusic";
+import { webAudioSynth } from "@/lib/audio";
 
 export default function Nav() {
   const pathname = usePathname();
   const account = useCurrentAccount();
   const [activeHash, setActiveHash] = useState("");
   const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [isMusicPlaying, setIsMusicPlaying] = useState(false);
+  const [musicVolume, setMusicVolume] = useState(0.15);
 
   useEffect(() => {
     const currentTheme = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
     setTheme(currentTheme);
+
+    // Sync ambient music state
+    if (ambientMusic) {
+      setIsMusicPlaying(ambientMusic.isPlaying());
+      setMusicVolume(ambientMusic.getVolume());
+    }
   }, []);
 
   const toggleTheme = () => {
+    webAudioSynth.playTick();
     const nextTheme = theme === "light" ? "dark" : "light";
     setTheme(nextTheme);
     if (nextTheme === "dark") {
@@ -26,6 +37,28 @@ export default function Nav() {
     } else {
       document.documentElement.removeAttribute("data-theme");
       localStorage.setItem("sealedbid:theme", "light");
+    }
+  };
+
+  const toggleMusic = () => {
+    const musicInstance = ambientMusic;
+    if (!musicInstance) return;
+    webAudioSynth.playTick();
+    if (musicInstance.isPlaying()) {
+      musicInstance.stop();
+      setIsMusicPlaying(false);
+    } else {
+      musicInstance.start().then(() => {
+        setIsMusicPlaying(musicInstance.isPlaying());
+      });
+    }
+  };
+
+  const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const vol = parseFloat(e.target.value);
+    setMusicVolume(vol);
+    if (ambientMusic) {
+      ambientMusic.setVolume(vol);
     }
   };
 
@@ -131,6 +164,82 @@ export default function Nav() {
             {process.env.NEXT_PUBLIC_NETWORK}
           </span>
         )}
+        {/* Ambient Music Toggle and Volume Slider */}
+        <div className="music-control-wrapper">
+          <div className="music-slider-container">
+            <span style={{ fontSize: 9, fontFamily: "var(--font-mono)", color: "var(--text-muted)", fontWeight: 700 }}>VOL</span>
+            <input
+              type="range"
+              min="0"
+              max="0.4"
+              step="0.01"
+              value={musicVolume}
+              onChange={handleVolumeChange}
+              className="music-slider"
+            />
+          </div>
+          <button
+            onClick={toggleMusic}
+            style={{
+              background: "var(--surface-2)",
+              border: "1px solid var(--border)",
+              borderRadius: "50%",
+              width: 32,
+              height: 32,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              cursor: "pointer",
+              fontSize: 14,
+              transition: "all 0.2s ease",
+              boxShadow: "0 2px 8px rgba(0, 0, 0, 0.04)",
+              padding: 0,
+              outline: "none",
+            }}
+            title={isMusicPlaying ? "Mute Background Music" : "Play Background Music"}
+          >
+            {isMusicPlaying ? (
+              <div style={{ display: "flex", alignItems: "center", gap: 2 }}>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="var(--accent)"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                </svg>
+                <div className="music-visualizer playing">
+                  <div className="bar" />
+                  <div className="bar" />
+                  <div className="bar" />
+                </div>
+              </div>
+            ) : (
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="var(--text-secondary)"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <line x1="22" y1="9" x2="16" y2="15" />
+                <line x1="16" y1="9" x2="22" y2="15" />
+              </svg>
+            )}
+          </button>
+        </div>
+
         <button
           onClick={toggleTheme}
           style={{

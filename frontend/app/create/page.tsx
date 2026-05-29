@@ -6,6 +6,8 @@ import Nav from "@/components/Nav";
 import { useSignAndExecuteTransaction, useCurrentAccount } from "@mysten/dapp-kit";
 import { buildCreateAuctionTx } from "@/lib/transactions";
 import { suiToMist } from "@/lib/crypto";
+import confetti from "canvas-confetti";
+import { webAudioSynth } from "@/lib/audio";
 
 const MINUTE = 60_000;
 const HOUR   = 60 * MINUTE;
@@ -46,14 +48,43 @@ export default function CreatePage() {
       revealDurationMs:  revealDur,
     });
 
+    const triggerSuccessConfetti = () => {
+      confetti({
+        particleCount: 150,
+        spread: 80,
+        origin: { y: 0.6 }
+      });
+      confetti({
+        particleCount: 50,
+        angle: 60,
+        spread: 55,
+        origin: { x: 0, y: 0.8 }
+      });
+      confetti({
+        particleCount: 50,
+        angle: 120,
+        spread: 55,
+        origin: { x: 1, y: 0.8 }
+      });
+      try {
+        webAudioSynth.playSuccessChime();
+      } catch (e) {
+        console.warn("Failed to play success sound:", e);
+      }
+    };
+
     signAndExecute(
       { transaction: tx as any },
       {
         onSuccess: (result) => {
+          triggerSuccessConfetti();
           setTxHash(result.digest);
           setTimeout(() => router.push("/"), 3000);
         },
-        onError: (e) => setError(e.message),
+        onError: (e) => {
+          webAudioSynth.playFailureChime();
+          setError(e.message);
+        },
       }
     );
   }

@@ -367,3 +367,97 @@ textarea.input { resize: vertical; min-height: 80px; }
   color: #047857; /* Highly readable dark-emerald text */
   letter-spacing: 0.05em;
 }
+
+/* Ambient Music Control System */
+.music-control-wrapper {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+.music-slider-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  padding: 4px 10px;
+  border-radius: 16px;
+  margin-right: 8px;
+  opacity: 0;
+  max-width: 0px;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  visibility: hidden;
+}
+
+.music-control-wrapper:hover .music-slider-container {
+  opacity: 1;
+  max-width: 120px;
+  visibility: visible;
+}
+
+.music-slider {
+  -webkit-appearance: none;
+  width: 60px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--surface-3);
+  outline: none;
+  cursor: pointer;
+}
+
+.music-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+.music-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.3);
+}
+
+/* Micro Audio Visualizer Bouncing Bars */
+.music-visualizer {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 10px;
+  width: 12px;
+  margin-left: 2px;
+}
+
+.music-visualizer .bar {
+  width: 2px;
+  background: var(--accent);
+  border-radius: 1px;
+  height: 100%;
+}
+
+.music-visualizer.playing .bar {
+  animation: bounce-bar 0.7s ease-in-out infinite alternate;
+}
+
+.music-visualizer.playing .bar:nth-child(1) {
+  animation-duration: 0.6s;
+}
+
+.music-visualizer.playing .bar:nth-child(2) {
+  animation-duration: 0.8s;
+  animation-delay: 0.15s;
+}
+
+.music-visualizer.playing .bar:nth-child(3) {
+  animation-duration: 0.5s;
+  animation-delay: 0.3s;
+}
+
+@keyframes bounce-bar {
+  0% { height: 2px; }
+  100% { height: 10px; }
+}
+
