@@ -37,7 +37,7 @@ export default function HomePage() {
       <main className="page">
         {/* Hero */}
         <div className="relative overflow-hidden w-full min-h-[500px] flex flex-col justify-center items-center text-center border border-border/40 rounded-lg p-8 sm:p-12 mb-12 bg-surface/20 backdrop-blur-[2px] shadow-2xl">
-          <ParallaxHeroImages images={heroImages} />
+          <ParallaxHeroImages images={heroImages} className="hidden md:block" />
           <BorderBeam />
 
           <div className="relative z-10 max-w-2xl px-4 flex flex-col items-center">
@@ -73,14 +73,14 @@ export default function HomePage() {
               Commitments verified on-chain. No auctioneer. No trust required.
             </p>
 
-            <div style={{ display: "flex", gap: 16, justifyContent: "center" }}>
+            <div style={{ display: "flex", gap: 16, justifyContent: "center", flexWrap: "wrap" }}>
               <Link href="/create">
                 <button className="btn btn-primary" style={{ padding: "14px 28px", fontSize: 13 }}>
                   <span>⌘</span> Create Auction
                 </button>
               </Link>
               <a
-                href="https://github.com/yourusername/sealedbid"
+                href="https://github.com/ritesh59697/Sealedbid"
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -94,6 +94,7 @@ export default function HomePage() {
 
         {/* How it works */}
         <div
+          className="how-it-works-grid"
           style={{
             display: "grid",
             gridTemplateColumns: "repeat(3, 1fr)",

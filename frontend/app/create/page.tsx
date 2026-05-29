@@ -241,7 +241,7 @@ export default function CreatePage() {
             </div>
 
             {/* Durations */}
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+            <div className="durations-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
               <div>
                 <label className="label">Commit Phase Duration</label>
                 <select

@@ -461,3 +461,121 @@ textarea.input { resize: vertical; min-height: 80px; }
   100% { height: 10px; }
 }
 
+/* ============================================================
+   Responsive & Mobile-Friendly Overrides
+   ============================================================ */
+
+/* Desktop layout helper classes */
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nav-toggles {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nav-wallet {
+  display: flex;
+  align-items: center;
+}
+
+@media (max-width: 768px) {
+  /* Convert navbar into a 3-line grid/flex system */
+  .nav {
+    flex-direction: column;
+    align-items: flex-start; /* Logo stays top-left */
+    gap: 8px;
+    padding: 16px 16px 12px 16px;
+    position: relative; /* Absolute base for toggles */
+  }
+  
+  /* Line 2: Links row (Centered with top/bottom boundaries) */
+  .nav-links {
+    width: 100% !important;
+    justify-content: center !important;
+    gap: 16px !important;
+    padding: 10px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    margin: 8px 0;
+  }
+
+  .nav-links a {
+    padding: 4px 8px !important;
+    font-size: 11px !important;
+    border-bottom: none !important; /* Clean design for mobile menu */
+  }
+  
+  .nav-actions {
+    width: 100%;
+    display: block; /* Disable desktop flex */
+  }
+
+  /* Line 1 (Right): Toggles absolute positioned top-right */
+  .nav-toggles {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    gap: 8px !important;
+  }
+  
+  /* Line 3: Connect Button centered and full-width */
+  .nav-wallet {
+    width: 100% !important;
+    display: flex !important;
+    justify-content: center !important;
+    margin-top: 12px;
+  }
+
+  /* Force dApp kit components to take full width on mobile */
+  .nav-wallet button,
+  .nav-wallet div,
+  .nav-wallet span {
+    width: 100% !important;
+  }
+
+  /* Increase padding on smaller screens */
+  .page {
+    padding: 24px 16px;
+  }
+
+  /* Break 3-column layouts into 1-column */
+  .how-it-works-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Break 4-column layouts into a 2x2 grid */
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+
+@media (max-width: 480px) {
+  /* Break 2-column selects into single rows */
+  .durations-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Collapse stats panel completely to vertical rows */
+  .stats-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Adjust typography for smaller screen widths */
+  h1 {
+    font-size: 28px !important;
+    letter-spacing: -0.03em !important;
+    line-height: 1.2 !important;
+  }
+
+  h2 {
+    font-size: 18px !important;
+  }
+}
+
+
+

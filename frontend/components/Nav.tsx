@@ -127,7 +127,7 @@ export default function Nav() {
       </Link>
 
       {/* Links */}
-      <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+      <div className="nav-links" style={{ display: "flex", alignItems: "center", gap: 4 }}>
         <NavLink href="/" active={pathname === "/" && activeHash !== "#faq"}>
           Auctions
         </NavLink>
@@ -145,41 +145,104 @@ export default function Nav() {
       </div>
 
       {/* Wallet */}
-      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        {process.env.NEXT_PUBLIC_NETWORK && (
-          <span
-            style={{
-              fontSize: 10,
-              letterSpacing: "0.12em",
-              textTransform: "uppercase",
-              color: process.env.NEXT_PUBLIC_NETWORK === "mainnet" ? "var(--green)" : "var(--accent)",
-              fontFamily: "var(--font-mono)",
-              padding: "3px 8px",
-              border: process.env.NEXT_PUBLIC_NETWORK === "mainnet" 
-                ? "1px solid rgba(16, 185, 129, 0.3)" 
-                : "1px solid var(--accent-dim)",
-              borderRadius: 2,
-            }}
-          >
-            {process.env.NEXT_PUBLIC_NETWORK}
-          </span>
-        )}
-        {/* Ambient Music Toggle and Volume Slider */}
-        <div className="music-control-wrapper">
-          <div className="music-slider-container">
-            <span style={{ fontSize: 9, fontFamily: "var(--font-mono)", color: "var(--text-muted)", fontWeight: 700 }}>VOL</span>
-            <input
-              type="range"
-              min="0"
-              max="0.4"
-              step="0.01"
-              value={musicVolume}
-              onChange={handleVolumeChange}
-              className="music-slider"
-            />
+      <div className="nav-actions">
+        <div className="nav-toggles" style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          {process.env.NEXT_PUBLIC_NETWORK && (
+            <span
+              style={{
+                fontSize: 10,
+                letterSpacing: "0.12em",
+                textTransform: "uppercase",
+                color: process.env.NEXT_PUBLIC_NETWORK === "mainnet" ? "var(--green)" : "var(--accent)",
+                fontFamily: "var(--font-mono)",
+                padding: "3px 8px",
+                border: process.env.NEXT_PUBLIC_NETWORK === "mainnet" 
+                  ? "1px solid rgba(16, 185, 129, 0.3)" 
+                  : "1px solid var(--accent-dim)",
+                borderRadius: 2,
+              }}
+            >
+              {process.env.NEXT_PUBLIC_NETWORK}
+            </span>
+          )}
+          {/* Ambient Music Toggle and Volume Slider */}
+          <div className="music-control-wrapper">
+            <div className="music-slider-container">
+              <span style={{ fontSize: 9, fontFamily: "var(--font-mono)", color: "var(--text-muted)", fontWeight: 700 }}>VOL</span>
+              <input
+                type="range"
+                min="0"
+                max="0.4"
+                step="0.01"
+                value={musicVolume}
+                onChange={handleVolumeChange}
+                className="music-slider"
+              />
+            </div>
+            <button
+              onClick={toggleMusic}
+              style={{
+                background: "var(--surface-2)",
+                border: "1px solid var(--border)",
+                borderRadius: "50%",
+                width: 32,
+                height: 32,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+                fontSize: 14,
+                transition: "all 0.2s ease",
+                boxShadow: "0 2px 8px rgba(0, 0, 0, 0.04)",
+                padding: 0,
+                outline: "none",
+              }}
+              title={isMusicPlaying ? "Mute Background Music" : "Play Background Music"}
+            >
+              {isMusicPlaying ? (
+                <div style={{ display: "flex", alignItems: "center", gap: 2 }}>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="13"
+                    height="13"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="var(--accent)"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                  </svg>
+                  <div className="music-visualizer playing">
+                    <div className="bar" />
+                    <div className="bar" />
+                    <div className="bar" />
+                  </div>
+                </div>
+              ) : (
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="var(--text-secondary)"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <line x1="22" y1="9" x2="16" y2="15" />
+                  <line x1="16" y1="9" x2="22" y2="15" />
+                </svg>
+              )}
+            </button>
           </div>
+
           <button
-            onClick={toggleMusic}
+            onClick={toggleTheme}
             style={{
               background: "var(--surface-2)",
               border: "1px solid var(--border)",
@@ -196,35 +259,13 @@ export default function Nav() {
               padding: 0,
               outline: "none",
             }}
-            title={isMusicPlaying ? "Mute Background Music" : "Play Background Music"}
+            title={theme === "light" ? "Switch to Dark Mode" : "Switch to Light Mode"}
           >
-            {isMusicPlaying ? (
-              <div style={{ display: "flex", alignItems: "center", gap: 2 }}>
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="13"
-                  height="13"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="var(--accent)"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-                </svg>
-                <div className="music-visualizer playing">
-                  <div className="bar" />
-                  <div className="bar" />
-                  <div className="bar" />
-                </div>
-              </div>
-            ) : (
+            {theme === "light" ? (
               <svg
                 xmlns="http://www.w3.org/2000/svg"
-                width="13"
-                height="13"
+                width="15"
+                height="15"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="var(--text-secondary)"
@@ -232,73 +273,36 @@ export default function Nav() {
                 strokeLinecap="round"
                 strokeLinejoin="round"
               >
-                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                <line x1="22" y1="9" x2="16" y2="15" />
-                <line x1="16" y1="9" x2="22" y2="15" />
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+            ) : (
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="var(--accent)"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2" />
+                <path d="M12 20v2" />
+                <path d="m4.93 4.93 1.41 1.41" />
+                <path d="m17.66 17.66 1.41 1.41" />
+                <path d="M2 12h2" />
+                <path d="M20 12h2" />
+                <path d="m6.34 17.66-1.41 1.41" />
+                <path d="m19.07 4.93-1.41 1.41" />
               </svg>
             )}
           </button>
         </div>
-
-        <button
-          onClick={toggleTheme}
-          style={{
-            background: "var(--surface-2)",
-            border: "1px solid var(--border)",
-            borderRadius: "50%",
-            width: 32,
-            height: 32,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            cursor: "pointer",
-            fontSize: 14,
-            transition: "all 0.2s ease",
-            boxShadow: "0 2px 8px rgba(0, 0, 0, 0.04)",
-            padding: 0,
-            outline: "none",
-          }}
-          title={theme === "light" ? "Switch to Dark Mode" : "Switch to Light Mode"}
-        >
-          {theme === "light" ? (
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="15"
-              height="15"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="var(--text-secondary)"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-            </svg>
-          ) : (
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="15"
-              height="15"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="var(--accent)"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <circle cx="12" cy="12" r="4" />
-              <path d="M12 2v2" />
-              <path d="M12 20v2" />
-              <path d="m4.93 4.93 1.41 1.41" />
-              <path d="m17.66 17.66 1.41 1.41" />
-              <path d="M2 12h2" />
-              <path d="M20 12h2" />
-              <path d="m6.34 17.66-1.41 1.41" />
-              <path d="m19.07 4.93-1.41 1.41" />
-            </svg>
-          )}
-        </button>
-        <ConnectButton />
+        <div className="nav-wallet" style={{ display: "flex", alignItems: "center" }}>
+          <ConnectButton />
+        </div>
       </div>
     </nav>
   );
