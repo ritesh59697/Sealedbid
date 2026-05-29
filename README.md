@@ -1,214 +1,175 @@
-# SealedBid 🔒
+# 🔒 SealedBid — Trustless Blind Auctions on Sui
 
-**Trustless blind auctions on Sui — encrypted bids on Walrus, verified on-chain.**
+[![Sui Mainnet](https://img.shields.io/badge/Sui-Mainnet-blue?logo=sui&style=flat-square)](https://suiscan.xyz/mainnet/home)
+[![Walrus Storage](https://img.shields.io/badge/Storage-Walrus-lightgreen?logo=cloud&style=flat-square)](https://walrus.xyz)
+[![Tatum RPC](https://img.shields.io/badge/RPC-Tatum-yellow?style=flat-square)](https://tatum.io)
+[![License: MIT](https://img.shields.io/badge/License-MIT-gray.svg?style=flat-square)](https://opensource.org/licenses/MIT)
 
-Built for the [Tatum x Walrus Hackathon](https://tatum.io/tatum-x-walrus-hackathon) (May 23 – June 6, 2026).
+**A decentralized commit-reveal blind auction protocol powered by Sui smart contracts, client-side AES-GCM encryption, and decentralized Walrus blob storage.**
 
----
+Built for the **[Tatum x Walrus Hackathon](https://tatum.io/tatum-x-walrus-hackathon)** (May 23 – June 6, 2026).
 
-## How It Works
-
-SealedBid implements a cryptographic **commit-reveal auction** protocol:
-
-```
-COMMIT PHASE
-  bidder → AES-GCM encrypt(bid, salt)
-         → upload ciphertext blob to Walrus
-         → post keccak256(bid || salt) + blob_id on-chain
-
-REVEAL PHASE
-  bidder → submit plaintext bid + salt to contract
-         → Move verifies: keccak256(bid || salt) == stored hash
-         → highest bid tracked on-chain
-
-SETTLE
-  anyone → call settle() after reveal phase ends
-         → prize auto-transfers to winner
-```
-
-No trusted auctioneer. No MEV. Every bid is permanently auditable via its Walrus blob ID.
+* **Live Contract (Sui Mainnet)**: [`0x7c529ea0a4d0c4fab1441b283aa9f61212da172b653f931a8ab273a241f56937`](https://suiscan.xyz/mainnet/object/0x7c529ea0a4d0c4fab1441b283aa9f61212da172b653f931a8ab273a241f56937)
+* **Upgrade Cap ID**: `0xaf545e30e75cc0262ca0f06da5c5b0685c63b282600c0e8c04566864ed8c414b`
 
 ---
 
-## Architecture
+## 💡 How It Works
+
+SealedBid implements a cryptographic **commit-reveal auction** protocol to prevent front-running, bid-sniping, and MEV:
 
 ```
-┌─────────────────────────────────────┐
-│          Next.js Frontend           │
-│  Sui dApp Kit · Walrus JS · Tatum   │
-└──────────────┬──────────────────────┘
-               │
-       ┌───────┴────────┐
-       │                │
-  Walrus Blobs     Sui Mainnet
-  (encrypted bids)  (via Tatum RPC)
-                   sealed_bid.move
+COMMIT PHASE (Bids are Hidden)
+  Bidder ──> AES-256-GCM Encrypt(Bid Amount, Salt) 
+         ──> Upload Ciphertext to Walrus (Decentralized Storage)
+         ──> Register Keccak-256(Bid Amount || Salt) + Walrus Blob ID On-Chain on Sui
+
+REVEAL PHASE (Bids are Verified)
+  Bidder ──> Submits Plaintext Bid Amount + Salt to Sui Smart Contract
+         ──> Move Smart Contract verifies: Keccak-256(Bid Amount || Salt) == Stored Hash
+         ──> Highest verified bid is tracked on-chain as the current leader
+
+SETTLEMENT (Winner Takes All)
+  Anyone ──> Triggers Settle() once the Reveal Phase ends
+         ──> Smart contract automatically transfers the SUI prize pool to the winner
+         ──> Losers reclaim their locked bid deposits
+```
+
+No trusted third parties. No central databases. The complete history is permanently verifiable and auditable via decentralized ledger events and Walrus storage.
+
+---
+
+## 🎨 Premium Features & UX Polish
+
+SealedBid goes beyond typical minimal dApp prototypes by incorporating high-end web styling and game-like audio feedback:
+
+* **Central Audio Engine ([audio.ts](frontend/lib/audio.ts))**:
+  * **Triumphant Success Fanfare**: Synthesizes a beautiful major-9th chord pad sweep (C3, G3, C4, E4) combined with a rapid ascending arpeggio sweep (C4 up to G5) using blended triangle and sine waves with exponential envelope decay.
+  * **Tactile Click Tick**: Plays a short, high-frequency subtle chirp when toggling the music player or switching dark/light modes.
+  * **Warning Failure Sweep**: Plays a low, descending warning sweep (A3 down to D3) using a triangle wave when transactions fail or are rejected.
+* **Procedural Ambient Soundtrack ([ambientMusic.ts](frontend/lib/ambientMusic.ts))**:
+  * Synthesizes a continuous, mellow cyber-synthwave/lo-fi ambient soundtrack on the fly.
+  * Weaves slow, swelling backing chords with randomized pentatonic melody swells through a feedback delay line to create depth and width.
+  * Saves volume preferences and active playback state directly in `localStorage` to persist across reloads.
+* **Interactive Navbar Controls ([Nav.tsx](frontend/components/Nav.tsx))**:
+  * Includes a **Speaker Toggle Button** with a volume range slider and an animated **Bouncing Wave Visualizer** next to the dark/light mode toggle.
+* **Beginner-Friendly Commit Flow**:
+  * Replaces raw text inputs on transaction success with a gorgeous confirmatory summary view showing the bid amount and a checklist of completed cryptographic tasks (encryption, decentralized storage, on-chain registry).
+  * Includes a `"💡 What happens next?"` explanation box to guide users on the commit-reveal flow, letting them know when to return.
+
+---
+
+## 🏗️ Architecture
+
+```
+                 ┌─────────────────────────────────────┐
+                 │          Next.js Frontend           │
+                 │  Sui dApp Kit · Walrus JS · Tatum   │
+                 └──────────────┬──────────────────────┘
+                                │
+                        ┌───────┴────────┐
+                        │                │
+                   Walrus Blobs     Sui Mainnet
+                  (encrypted bids)  (via Tatum RPC)
+                                   sealed_bid.move
 ```
 
 ### Key Files
 
 | File | Purpose |
-|------|---------|
-| `move/sources/sealed_bid.move` | Core auction contract — commit, reveal, settle |
-| `frontend/lib/crypto.ts` | AES-GCM encryption + keccak256 commitment hash |
-| `frontend/lib/walrus.ts` | Walrus blob upload/fetch |
-| `frontend/lib/tatum.ts` | Tatum Sui RPC client + data helpers |
-| `frontend/lib/transactions.ts` | Move PTB builders for every entry function |
-| `frontend/app/page.tsx` | Auction list homepage |
-| `frontend/app/create/page.tsx` | Create auction UI |
-| `frontend/app/auction/[id]/page.tsx` | Bid, reveal, settle UI |
+| :--- | :--- |
+| [`move/sources/sealed_bid.move`](move/sources/sealed_bid.move) | Core Move smart contract: handles create, commit, reveal, and settle |
+| [`frontend/lib/audio.ts`](frontend/lib/audio.ts) | Custom Web Audio API synthesizer engine |
+| [`frontend/lib/ambientMusic.ts`](frontend/lib/ambientMusic.ts) | Procedural ambient synthesizer loop generator |
+| [`frontend/lib/crypto.ts`](frontend/lib/crypto.ts) | AES-256-GCM encryption and Keccak-256 commitment hashing |
+| [`frontend/lib/walrus.ts`](frontend/lib/walrus.ts) | Walrus decentralized storage connector |
+| [`frontend/lib/tatum.ts`](frontend/lib/tatum.ts) | Tatum API gateway client for optimized Sui RPC queries |
+| [`frontend/lib/transactions.ts`](frontend/lib/transactions.ts) | Programmable Transaction Blocks (PTB) builders |
+| [`frontend/app/auction/[id]/page.tsx`](frontend/app/auction/[id]/page.tsx) | Interactive commit, reveal, and settle dashboard |
 
 ---
 
-## Quick Start
+## ⚡ Quick Start
 
 ### Prerequisites
-
 - Node.js 18+
-- [Sui CLI](https://docs.sui.io/build/install) — `npm install -g @mysten/sui`
-- A Sui wallet (Sui Wallet browser extension)
-- [Tatum API key](https://dashboard.tatum.io) — free tier works
+- [Sui CLI](https://docs.sui.io/build/install) (configured to Mainnet or Testnet)
+- A Sui Wallet browser extension with gas funds
+- A free [Tatum API Key](https://dashboard.tatum.io)
 
-### 1. Deploy the Move Contract
-
+### 1. Compile & Publish the Contract (Move)
 ```bash
 cd move
 
-# Build
+# Build the Move modules
 sui move build
 
-# Deploy to testnet
-sui client switch --env testnet
+# Publish to Sui Mainnet (requires real SUI for gas)
 sui client publish --gas-budget 50000000
-
-# Note the "Package ID" from the output — you'll need it in .env.local
 ```
+*(Note: To republish a fresh copy and clean the history, delete or rename `move/Published.toml` and run the publish command again).*
 
-For mainnet:
+### 2. Launch the Frontend
 ```bash
-sui client switch --env mainnet
-sui client publish --gas-budget 100000000
-```
-
-### 2. Set Up Frontend
-
-```bash
-cd frontend
+cd ../frontend
 
 # Install dependencies
 npm install
 
-# Copy and fill in environment variables
+# Copy configuration
 cp .env.example .env.local
-# Edit .env.local:
-#   NEXT_PUBLIC_TATUM_API_KEY=your_key
-#   NEXT_PUBLIC_PACKAGE_ID=0x_your_package_id
-#   NEXT_PUBLIC_NETWORK=testnet  (or mainnet)
-
-# Run dev server
+```
+Edit your `.env.local` to include your new Package ID and API keys:
+```env
+NEXT_PUBLIC_TATUM_API_KEY=your-tatum-api-key-here
+NEXT_PUBLIC_TATUM_RPC_URL=https://sui-mainnet.gateway.tatum.io
+NEXT_PUBLIC_NETWORK=mainnet
+NEXT_PUBLIC_PACKAGE_ID=0xYOUR_NEW_PACKAGE_ID
+```
+Launch the development server:
+```bash
 npm run dev
 ```
-
-Open http://localhost:3000
-
----
-
-## Walrus Integration (Deep Dive)
-
-Walrus is not a side feature — it's the cryptographic foundation of SealedBid:
-
-1. **Encrypted bid storage** — Each bid is AES-256-GCM encrypted client-side and uploaded to Walrus as a blob. The blob ID is the on-chain reference.
-
-2. **Censorship resistance** — Because bids live on Walrus (decentralized), no party can suppress or delete a committed bid before reveal.
-
-3. **Permanent audit trail** — Every bid blob remains on Walrus for the storage duration. Anyone can fetch and verify the ciphertext matches the on-chain commitment hash.
-
-4. **Verifiable reveals** — During reveal, the on-chain Move contract recomputes `keccak256(bid || salt)` and verifies it against the stored hash — the Walrus blob proves the ciphertext existed at commit time.
-
-### Walrus Blob Lifecycle
-
-```
-commit_bid()  →  blob uploaded to Walrus (encrypted)
-                 blob_id stored in Commitment object
-
-reveal_bid()  →  bidder submits plaintext + salt
-                 Move verifies hash (blob remains on Walrus as proof)
-
-post-settle   →  anyone can fetch blob from Walrus to audit
-                 the full auction history is permanently verifiable
-```
+Open **`http://localhost:3000`** in your browser.
 
 ---
 
-## Tatum Integration
+## 🐋 Walrus Integration Details
 
-All Sui blockchain interactions go through Tatum's RPC:
-
-- **Mainnet RPC**: `https://sui-mainnet.gateway.tatum.io`
-- **Event queries**: `suiClient.queryEvents` to find all `AuctionCreated` events
-- **Object fetching**: `suiClient.getObject` / `multiGetObjects` for auction state
-- **Transaction submission**: All PTBs signed and submitted via Tatum endpoint
-- **Owned objects**: `suiClient.getOwnedObjects` to find a user's Commitment objects
-
-The Tatum client is configured in `lib/tatum.ts` with the API key injected on every fetch call.
+Walrus is the cryptographic ledger for bid confidentiality:
+1. **Encrypted Storage**: Each bid amount is AES-256-GCM encrypted in the user's browser before leaving the client. The raw amount never touches a network plain.
+2. **Censorship Resistance**: The encrypted ciphertext is stored on Walrus's decentralized storage network. No auctioneer, creator, or network provider can inspect, suppress, or modify the bid payload before the reveal phase.
+3. **Audit Trail**: The unique **Blob ID** returned by Walrus is posted on-chain during the commit phase. Anyone can inspect this ID, fetch the raw ciphertext, and audit the cryptographic trail after settlement.
 
 ---
 
-## Contract Reference
+## ⚙️ Tatum Integration Details
+
+All Sui node communications are routed and optimized via Tatum's RPC gateway:
+* **Custom Transport**: Uses a custom fetch layer in `lib/tatum.ts` to query Tatum endpoints while stripping client tracking headers to prevent preflight CORS blocks.
+* **Event Queries**: Queries `suiClient.queryEvents` to fetch and parse the `AuctionCreated` indices.
+* **Sui Object Management**: Reads and monitors individual auction and user `Commitment` objects on-chain.
+* **Reliability**: Resolves wallet extension preflight conflicts by using a split-node architecture, routing client-side reads through Tatum and wallet actions through official public RPC nodes.
+
+---
+
+## 📝 Contract Reference
 
 ### Entry Functions
-
-| Function | Description |
-|----------|-------------|
-| `create_auction(title, description, prize, commit_ms, reveal_ms, clock)` | Create a new auction with SUI prize |
-| `commit_bid(auction, hash, blob_id, clock)` | Submit encrypted bid commitment |
-| `reveal_bid(auction, commitment, amount, salt, clock)` | Reveal plaintext bid for verification |
-| `settle(auction, clock)` | Settle auction and transfer prize to winner |
-| `reclaim_prize(auction, cap, clock)` | Creator reclaims prize if no participants |
+* `create_auction(title, description, prize, commit_ms, reveal_ms, clock)`: Creates an auction and escrows the SUI prize.
+* `commit_bid(auction, hash, blob_id, clock)`: Commits the encrypted bid hash and Walrus blob ID.
+* `reveal_bid(auction, commitment, amount, salt, clock)`: Submits the bid amount and salt. The contract verifies the hash matches and logs the bid.
+* `settle(auction, clock)`: Transacts the escrowed SUI prize to the highest verified bidder.
+* `reclaim_prize(auction, cap, clock)`: Allows the creator to reclaim the prize if no active reveals occurred.
 
 ### Events
-
-| Event | Fields |
-|-------|--------|
-| `AuctionCreated` | auction_id, creator, title, prize_amount, commit_end_ms, reveal_end_ms |
-| `BidCommitted` | auction_id, bidder, commitment_id, blob_id |
-| `BidRevealed` | auction_id, bidder, amount |
-| `AuctionSettled` | auction_id, winner, winning_bid, prize_amount |
+* `AuctionCreated`: Emitted on new auction creations.
+* `BidCommitted`: Emitted when an encrypted bid hash and Walrus blob ID are submitted.
+* `BidRevealed`: Emitted on successful verification of a bid.
+* `AuctionSettled`: Emitted with details of the winner, winning bid amount, and payout.
 
 ---
 
-## Security Notes
+## 📜 License
 
-- **Bid privacy**: Bids are AES-256-GCM encrypted with a per-bid key. Only the bidder holds the decryption key (stored in localStorage during the hackathon demo).
-- **Commitment binding**: `keccak256(bid_bytes || salt)` binds the bid to the commitment — a bidder cannot change their bid between commit and reveal.
-- **Griefing protection**: Bidders who don't reveal during the reveal window simply don't participate — their commitments are ignored during settlement.
-- **Prize security**: The prize is held in the `Auction` object's `Balance<SUI>` — Move's ownership model ensures it can only be released by `settle()`.
-
----
-
-## Demo Script (2-min version)
-
-1. **Create** — Show creating an auction with 5-min commit + reveal phases
-2. **Commit** — Connect wallet, enter a bid → watch it encrypt → Walrus upload → on-chain hash
-3. **Reveal** — Phase flips to reveal → submit plaintext → Move verifies hash
-4. **Settle** — Call settle → prize transfers to winner → show the full Walrus blob audit
-
----
-
-## Tech Stack
-
-| Layer | Technology |
-|-------|-----------|
-| Blockchain | Sui (Move) |
-| RPC | Tatum Sui Mainnet/Testnet |
-| Blob Storage | Walrus |
-| Frontend | Next.js 14, React 18 |
-| Wallet | Sui dApp Kit |
-| Crypto | Web Crypto API (AES-GCM) + @noble/hashes (keccak256) |
-| Styling | Tailwind CSS + CSS variables |
-
----
-
-## License
-
-MIT
+MIT License. Free to modify and distribute.
