@@ -1,4 +1,4 @@
-# SealedBid — Trustless Blind Auctions on Sui
+# SealedBid - Trustless Blind Auctions on Sui
 
 <div align="center">
 
@@ -271,7 +271,5 @@ MIT — free to fork, modify, and build upon.
 <div align="center">
 
 Built for the **Tatum x Walrus Hackathon 2026**
-
-*No auctioneer. No manipulation. No sniping. Just math.*
 
 </div>
