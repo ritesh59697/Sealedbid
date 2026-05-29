@@ -89,6 +89,7 @@ export default function AuctionPage() {
   const [detectingBid,   setDetectingBid]   = useState(false);
   const [detectedKey,    setDetectedKey]    = useState<{ keyBytes: Uint8Array; salt: Uint8Array } | null>(null);
   const [showAnotherBidForm, setShowAnotherBidForm] = useState(false);
+  const [localRevealedCommitments, setLocalRevealedCommitments] = useState<string[]>([]);
 
   // Settle
   const [settling,     setSettling]     = useState(false);
@@ -361,9 +362,11 @@ export default function AuctionPage() {
         {
           onSuccess: () => {
             triggerSuccessConfetti();
+            setLocalRevealedCommitments((prev) => [...prev, selectedCommit]);
             setRevealStatus("✓ Bid revealed successfully!");
             setRevealing(false);
             load();
+            loadCommitments();
           },
           onError: (e) => {
             webAudioSynth.playFailureChime();
@@ -1029,7 +1032,7 @@ export default function AuctionPage() {
               </p>
             ) : (() => {
               const currentCommit = commitments.find((c) => c.id === selectedCommit);
-              const isAlreadyRevealed = currentCommit?.revealed === true;
+              const isAlreadyRevealed = currentCommit?.revealed === true || localRevealedCommitments.includes(selectedCommit);
  
               return (
                 <>
@@ -1039,13 +1042,15 @@ export default function AuctionPage() {
                       className="input"
                       value={selectedCommit}
                       onChange={(e) => setSelectedCommit(e.target.value)}
-                      disabled={isAlreadyRevealed}
                     >
-                      {commitments.map((c: any) => (
-                        <option key={c.id} value={c.id}>
-                          {c.id.slice(0, 12)}… {c.revealed ? "(revealed)" : "(pending)"}
-                        </option>
-                      ))}
+                      {commitments.map((c: any) => {
+                        const isThisRevealed = c.revealed === true || localRevealedCommitments.includes(c.id);
+                        return (
+                          <option key={c.id} value={c.id}>
+                            {c.id.slice(0, 12)}… {isThisRevealed ? "(revealed)" : "(pending)"}
+                          </option>
+                        );
+                      })}
                     </select>
                   </div>
  
