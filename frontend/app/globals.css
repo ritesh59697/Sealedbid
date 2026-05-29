@@ -24,6 +24,7 @@
   --accent:      #eab308;
   --accent-dim:  #ca8a04;
   --accent-glow: rgba(234, 179, 8, 0.08);
+  --footer-link-hover: #ca8a04;
  
   /* Reveal green — clean light mode emerald */
   --green:       #10b981;
@@ -57,6 +58,7 @@
   --accent:         #facc15;
   --accent-dim:     #eab308;
   --accent-glow:    rgba(250, 204, 21, 0.08);
+  --footer-link-hover: #fef08a;
 
   /* Reveal green — clean dark mode emerald */
   --green:          #34d399;
@@ -652,9 +654,12 @@ textarea.input { resize: vertical; min-height: 80px; }
   transition: color 0.2s ease, text-shadow 0.2s ease;
 }
 
-.footer-link:hover {
-  color: #fef08a; /* Soft golden tint on hover */
-  text-shadow: 0 0 8px rgba(234, 179, 8, 0.3);
+.footer-link:hover,
+.footer-link:active,
+.footer-link:focus {
+  color: var(--footer-link-hover);
+  text-shadow: 0 0 8px rgba(234, 179, 8, 0.2);
+  outline: none;
 }
 
 @media (max-width: 768px) {
