@@ -4,15 +4,19 @@ import "./globals.css";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "SealedBid — Trustless Blind Auctions on Sui",
+  title: "SealedBid | Trustless Blind Auctions on Sui",
   description:
     "Commit-reveal blind auctions powered by Walrus encrypted blob storage and Sui blockchain.",
+  icons: {
+    icon: "/favicon.png",
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning className="font-sans">
       <head>
+        <link rel="icon" href="/favicon.png" type="image/png" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
