@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Providers } from "./providers";
 import "./globals.css";
 import { cn } from "@/lib/utils";
+import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
   title: "SealedBid | Trustless Blind Auctions on Sui",
@@ -39,8 +40,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         }} />
       </head>
       <body>
-        <Providers>{children}</Providers>
+        <Providers>
+          <div className="layout-wrapper">
+            <div className="layout-content">{children}</div>
+            <Footer />
+          </div>
+        </Providers>
       </body>
     </html>
   );
 }
+
