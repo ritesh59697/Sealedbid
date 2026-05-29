@@ -1,29 +1,58 @@
-import { SuiClient } from "@mysten/sui/client";
+import { SuiClient, SuiHTTPTransport } from "@mysten/sui/client";
 
 if (!process.env.NEXT_PUBLIC_TATUM_API_KEY) {
   console.warn("⚠️  NEXT_PUBLIC_TATUM_API_KEY is not set. RPC calls will fail.");
 }
 
 // Tatum RPC endpoint (defaults to testnet if not set)
-const TATUM_RPC_URL = process.env.NEXT_PUBLIC_TATUM_RPC_URL || "https://sui-testnet.gateway.tatum.io";
+const TATUM_RPC_URL = process.env.NEXT_PUBLIC_TATUM_RPC_URL || 
+  (process.env.NEXT_PUBLIC_NETWORK === "mainnet" 
+    ? "https://sui-mainnet.gateway.tatum.io" 
+    : "https://sui-testnet.gateway.tatum.io");
 
 /**
  * SuiClient wired to Tatum's RPC endpoint.
  * All chain reads and transaction submissions go through Tatum.
  */
 export const suiClient = new SuiClient({
-  url: TATUM_RPC_URL,
-  // Inject Tatum API key on every fetch
-  fetch: (url: RequestInfo | URL, init?: RequestInit) =>
-    fetch(url, {
-      ...init,
-      headers: {
-        ...(init?.headers ?? {}),
-        "x-api-key": process.env.NEXT_PUBLIC_TATUM_API_KEY ?? "",
+  transport: new SuiHTTPTransport({
+    url: TATUM_RPC_URL,
+    // Inject Tatum API key on every fetch and clean CORS-blocking headers
+    fetch: (url: RequestInfo | URL, init?: RequestInit) => {
+      const cleanedHeaders: Record<string, string> = {
         "Content-Type": "application/json",
-      },
-    }),
-} as any);
+        "x-api-key": process.env.NEXT_PUBLIC_TATUM_API_KEY ?? "",
+      };
+
+      if (init?.headers) {
+        if (init.headers instanceof Headers) {
+          init.headers.forEach((value, key) => {
+            if (!key.toLowerCase().startsWith("client-")) {
+              cleanedHeaders[key] = value;
+            }
+          });
+        } else if (Array.isArray(init.headers)) {
+          for (const [key, value] of init.headers) {
+            if (!key.toLowerCase().startsWith("client-")) {
+              cleanedHeaders[key] = value;
+            }
+          }
+        } else {
+          for (const key of Object.keys(init.headers)) {
+            if (!key.toLowerCase().startsWith("client-")) {
+              cleanedHeaders[key] = (init.headers as any)[key];
+            }
+          }
+        }
+      }
+
+      return fetch(url, {
+        ...init,
+        headers: cleanedHeaders,
+      });
+    },
+  }),
+});
 
 // ----------------------------------------------------------------
 // Helpers built on top of suiClient

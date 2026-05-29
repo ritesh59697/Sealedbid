@@ -12,7 +12,7 @@ export interface AuctionData {
   commit_end_ms: string;
   reveal_end_ms: string;
   settled: boolean;
-  winner: { fields?: { vec: string[] } } | null;
+  winner: string | null;
   winning_bid: string;
   total_commitments: string;
   total_reveals: string;

@@ -247,7 +247,7 @@ export default function CreatePage() {
                 <SummaryRow label="Commit"   value={DURATION_OPTIONS.find(o => o.ms === commitDur)?.label ?? ""} />
                 <SummaryRow label="Reveal"   value={DURATION_OPTIONS.find(o => o.ms === revealDur)?.label ?? ""} />
                 <SummaryRow label="Storage"  value="Walrus (encrypted blobs)" accent />
-                <SummaryRow label="Contract" value="Sui Testnet" accent />
+                <SummaryRow label="Contract" value={process.env.NEXT_PUBLIC_NETWORK === "mainnet" ? "Sui Mainnet" : "Sui Testnet"} accent />
               </div>
             </div>
 

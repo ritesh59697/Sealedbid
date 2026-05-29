@@ -501,7 +501,7 @@ export default function AuctionPage() {
           <div className="card green" style={{ marginBottom: 24 }}>
             <span className="label">Winner</span>
             <p style={{ fontFamily: "var(--font-mono)", color: "var(--green)", fontSize: 14, marginTop: 4 }}>
-              {(auction.winner as any)?.fields?.vec?.[0] ?? "No winner (no valid reveals)"}
+              {auction.winner ?? "No winner (no valid reveals)"}
             </p>
             {auction.winning_bid !== "0" && (
               <p style={{ color: "var(--text-secondary)", fontSize: 13, marginTop: 8 }}>

@@ -254,6 +254,7 @@ module sealed_bid::auction {
 
         let prize_balance = balance::withdraw_all(&mut auction.prize);
         let prize_coin = coin::from_balance(prize_balance, ctx);
+        let prize_amount = coin::value(&prize_coin);
 
         let winner = auction.winner;
         let winning_bid = auction.winning_bid;
@@ -281,7 +282,7 @@ module sealed_bid::auction {
             auction_id: object::id(auction),
             winner,
             winning_bid,
-            prize_amount: coin::value(&prize_coin),
+            prize_amount,
         });
     }
 

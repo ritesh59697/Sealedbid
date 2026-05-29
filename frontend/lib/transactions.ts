@@ -92,6 +92,9 @@ export interface RevealBidArgs {
 export function buildRevealBidTx(args: RevealBidArgs): Transaction {
   const tx = new Transaction();
 
+  // Split SUI from gas to lock in the escrow contract
+  const [paymentCoin] = tx.splitCoins(tx.gas, [tx.pure.u64(args.bidAmountMist.toString())]);
+
   tx.moveCall({
     target: `${PACKAGE_ID}::auction::reveal_bid`,
     arguments: [
@@ -99,6 +102,7 @@ export function buildRevealBidTx(args: RevealBidArgs): Transaction {
       tx.object(args.commitmentId),
       tx.pure.u64(args.bidAmountMist.toString()),
       tx.pure.vector("u8", Array.from(args.salt)),
+      paymentCoin,
       tx.object(CLOCK_ID),
     ],
   });

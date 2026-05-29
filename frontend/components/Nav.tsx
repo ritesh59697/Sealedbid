@@ -113,20 +113,22 @@ export default function Nav() {
 
       {/* Wallet */}
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        {process.env.NEXT_PUBLIC_NETWORK === "testnet" && (
+        {process.env.NEXT_PUBLIC_NETWORK && (
           <span
             style={{
               fontSize: 10,
               letterSpacing: "0.12em",
               textTransform: "uppercase",
-              color: "var(--accent)",
+              color: process.env.NEXT_PUBLIC_NETWORK === "mainnet" ? "var(--green)" : "var(--accent)",
               fontFamily: "var(--font-mono)",
               padding: "3px 8px",
-              border: "1px solid var(--accent-dim)",
+              border: process.env.NEXT_PUBLIC_NETWORK === "mainnet" 
+                ? "1px solid rgba(16, 185, 129, 0.3)" 
+                : "1px solid var(--accent-dim)",
               borderRadius: 2,
             }}
           >
-            Testnet
+            {process.env.NEXT_PUBLIC_NETWORK}
           </span>
         )}
         <button
