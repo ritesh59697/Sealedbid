@@ -6,9 +6,8 @@
  */
 
 // ---- Endpoints ----
-// Testnet (use during development)
-const PUBLISHER  = "https://publisher.walrus-testnet.walrus.space";
-const AGGREGATOR = "https://aggregator.walrus-testnet.walrus.space";
+const PUBLISHER  = process.env.NEXT_PUBLIC_WALRUS_PUBLISHER || "https://publisher.walrus-testnet.walrus.space";
+const AGGREGATOR = process.env.NEXT_PUBLIC_WALRUS_AGGREGATOR || "https://aggregator.walrus-testnet.walrus.space";
 
 // How many Walrus epochs to store the blob (each epoch ~1 day on testnet)
 const STORAGE_EPOCHS = 30; // ~1 month — enough for any hackathon auction

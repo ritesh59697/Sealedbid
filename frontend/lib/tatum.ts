@@ -74,9 +74,15 @@ export async function fetchAllAuctions() {
     order: "descending",
   });
 
+  const prizeLookup: Record<string, string> = {};
   const auctionIds = events.data.map((e) => {
     const rawId = (e.parsedJson as { auction_id: any }).auction_id;
-    return typeof rawId === "string" ? rawId : rawId?.id || rawId;
+    const id = typeof rawId === "string" ? rawId : rawId?.id || rawId;
+    const prizeAmount = (e.parsedJson as { prize_amount: any })?.prize_amount;
+    if (id && prizeAmount) {
+      prizeLookup[id] = prizeAmount.toString();
+    }
+    return id;
   });
 
   if (auctionIds.length === 0) return [];
@@ -91,14 +97,15 @@ export async function fetchAllAuctions() {
       if (obj.error || !obj.data?.content) return null;
       const content = obj.data.content as { fields: Record<string, any> };
       
-      // Extract string from ID objects if necessary
+      const id = obj.data.objectId;
       const winner = content.fields.winner;
       const winnerAddr = typeof winner === "string" ? winner : winner?.fields?.vec?.[0] || null;
 
       return {
         ...content.fields,
-        id: obj.data.objectId,
+        id,
         winner: winnerAddr,
+        prize: prizeLookup[id] || content.fields.prize,
       };
     })
     .filter(Boolean);
@@ -121,10 +128,39 @@ export async function fetchAuction(auctionId: string) {
   const winner = content.fields.winner;
   const winnerAddr = typeof winner === "string" ? winner : winner?.fields?.vec?.[0] || null;
 
+  let prize = content.fields.prize;
+
+  // When an auction is settled, the live balance of the prize goes to 0 on-chain.
+  // We fetch the original prize amount from the creation event in that case.
+  if (content.fields.settled) {
+    try {
+      const events = await suiClient.queryEvents({
+        query: {
+          MoveEventType: `${PACKAGE_ID}::${MODULE}::AuctionCreated`,
+        },
+        limit: 50,
+      });
+      const event = events.data.find((e) => {
+        const rawId = (e.parsedJson as { auction_id: any })?.auction_id;
+        const id = typeof rawId === "string" ? rawId : rawId?.id || rawId;
+        return id === auctionId;
+      });
+      if (event) {
+        const prizeAmount = (event.parsedJson as { prize_amount: any })?.prize_amount;
+        if (prizeAmount) {
+          prize = prizeAmount.toString();
+        }
+      }
+    } catch (err) {
+      console.warn("Failed to retrieve original prize from events:", err);
+    }
+  }
+
   return { 
     ...content.fields,
     id: obj.data.objectId, 
-    winner: winnerAddr 
+    winner: winnerAddr,
+    prize
   };
 }
 
