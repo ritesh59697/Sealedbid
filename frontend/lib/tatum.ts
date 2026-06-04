@@ -61,6 +61,12 @@ export const suiClient = new SuiClient({
 export const PACKAGE_ID = process.env.NEXT_PUBLIC_PACKAGE_ID ?? "";
 export const MODULE = "auction";
 
+// Blacklist to block/hide spam or inappropriate test auctions from the UI
+export const BLOCKED_AUCTIONS = [
+  "0x280eec4aecc7532af17e5b6aaad63457c597807aae08d07ae32143f91a977bb1", // Narendra modih pic
+  "0xbfaf78deaa05ecb14ef853ce0795d8e6eefb627d35b973fa2b7dfe87f3acb7ef"  // fund raiser
+];
+
 /**
  * Fetch all Auction shared objects created by the package.
  * Uses Tatum RPC queryEvents to find AuctionCreated events.
@@ -75,15 +81,17 @@ export async function fetchAllAuctions() {
   });
 
   const prizeLookup: Record<string, string> = {};
-  const auctionIds = events.data.map((e) => {
-    const rawId = (e.parsedJson as { auction_id: any }).auction_id;
-    const id = typeof rawId === "string" ? rawId : rawId?.id || rawId;
-    const prizeAmount = (e.parsedJson as { prize_amount: any })?.prize_amount;
-    if (id && prizeAmount) {
-      prizeLookup[id] = prizeAmount.toString();
-    }
-    return id;
-  });
+  const auctionIds = events.data
+    .map((e) => {
+      const rawId = (e.parsedJson as { auction_id: any }).auction_id;
+      const id = typeof rawId === "string" ? rawId : rawId?.id || rawId;
+      const prizeAmount = (e.parsedJson as { prize_amount: any })?.prize_amount;
+      if (id && prizeAmount) {
+        prizeLookup[id] = prizeAmount.toString();
+      }
+      return id;
+    })
+    .filter((id) => !BLOCKED_AUCTIONS.includes(id));
 
   if (auctionIds.length === 0) return [];
 
@@ -115,6 +123,10 @@ export async function fetchAllAuctions() {
  * Fetch a single Auction object by ID.
  */
 export async function fetchAuction(auctionId: string) {
+  if (BLOCKED_AUCTIONS.includes(auctionId)) {
+    throw new Error("This auction has been flagged as spam/inappropriate and is unavailable.");
+  }
+
   const obj = await suiClient.getObject({
     id: auctionId,
     options: { showContent: true, showType: true },
