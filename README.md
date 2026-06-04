@@ -14,7 +14,7 @@
 
 <br/>
 
-**[Live Demo](https://sealedbid-tatum.vercel.app) · [Contract on Sui Explorer](https://suiscan.xyz/mainnet/object/0x7c529ea0a4d0c4fab1441b283aa9f61212da172b653f931a8ab273a241f56937) · [Demo Video](#)**
+**[Live Demo](https://sealedbid-tatum.vercel.app) · [Contract on Sui Explorer](https://suiscan.xyz/mainnet/object/0x7c529ea0a4d0c4fab1441b283aa9f61212da172b653f931a8ab273a241f56937) · [Demo Video](https://youtu.be/_8OZyUK0Txc)**
 
 </div>
 
@@ -258,7 +258,7 @@ npm run dev
 | Live App | [sealedbid-tatum.vercel.app](https://sealedbid-tatum.vercel.app) |
 | Contract | [Sui Explorer](https://suiscan.xyz/mainnet/object/0x7c529ea0a4d0c4fab1441b283aa9f61212da172b653f931a8ab273a241f56937) |
 | GitHub | [github.com/ritesh59697/Sealedbid](https://github.com/ritesh59697/Sealedbid) |
-| Demo Video | Coming soon |
+| Demo Video | [Watch on YouTube](https://youtu.be/_8OZyUK0Txc) |
 
 ---
 
