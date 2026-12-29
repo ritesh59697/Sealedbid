@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Nav from "@/components/Nav";
 import AuctionCard, { AuctionData } from "@/components/AuctionCard";
-import { fetchAllAuctions } from "@/lib/tatum";
+import { fetchAllAuctions } from "@/lib/sui";
 import { ParallaxHeroImages } from "@/components/ui/parallax-hero-images";
 import { BorderBeam } from "@/components/ui/border-beam";
 import { SparklesText } from "@/components/ui/sparkles-text";

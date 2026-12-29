@@ -105,16 +105,14 @@ post-settle   → any party fetches blob from Walrus to audit
 
 ---
 
-## Tatum Integration
+## Reading and Writing Sui
 
-All Sui blockchain interactions are routed through Tatum's RPC gateway:
+The hackathon version sent every call through Tatum's JSON-RPC gateway. Sui has since switched off JSON-RPC on its public nodes, so the app now uses Sui's own GraphQL RPC, which needs no API key:
 
-- **Mainnet RPC** — `https://sui-mainnet.gateway.tatum.io` with API key injection on every request
-- **Event Indexing** — `queryEvents` for `AuctionCreated` to power the live auction feed
-- **Object Reads** — `getObject` / `multiGetObjects` for real-time auction state
-- **Owned Object Queries** — `getOwnedObjects` to fetch a user's `Commitment` objects
-- **Transaction Submission** — all PTBs signed and broadcast via Tatum endpoint
-- **Split-node Architecture** — client reads via Tatum, wallet signing via official RPC to prevent CORS preflight conflicts
+- **Events**: `AuctionCreated` events power the auction feed
+- **Objects**: `multiGetObjects` and `object` give the state of each auction
+- **Owned objects**: a user's `Commitment` objects
+- **Transactions**: the wallet signs, then `executeTransaction` submits
 
 ---
 
@@ -123,14 +121,14 @@ All Sui blockchain interactions are routed through Tatum's RPC gateway:
 ```
 ┌─────────────────────────────────────────────────┐
 │               Next.js 14 Frontend               │
-│   Sui dApp Kit · Walrus JS SDK · Tatum RPC      │
+│   Sui dApp Kit · Walrus JS SDK · Sui GraphQL    │
 │   Web Crypto API · @noble/hashes · Tailwind     │
 └────────────────┬────────────────────────────────┘
                  │
         ┌────────┴─────────┐
         │                  │
    Walrus Network      Sui Blockchain
-   (encrypted blobs)   (via Tatum RPC)
+   (encrypted blobs)   (via GraphQL)
    30-epoch storage    sealed_bid.move
 ```
 
@@ -141,7 +139,7 @@ All Sui blockchain interactions are routed through Tatum's RPC gateway:
 | `move/sources/sealed_bid.move` | Core auction contract — commit, reveal, settle, reclaim |
 | `frontend/lib/crypto.ts` | AES-256-GCM encryption + keccak256 commitment hash (BCS-aligned) |
 | `frontend/lib/walrus.ts` | Walrus blob upload/fetch with testnet/mainnet switching |
-| `frontend/lib/tatum.ts` | Tatum RPC client with API key injection + auction data helpers |
+| `frontend/lib/sui.ts` | Sui GraphQL reads, auction data helpers and transaction submission |
 | `frontend/lib/transactions.ts` | Move PTB builders for all entry functions |
 | `frontend/app/page.tsx` | Live auction feed homepage |
 | `frontend/app/create/page.tsx` | Auction creation UI |
@@ -155,7 +153,6 @@ All Sui blockchain interactions are routed through Tatum's RPC gateway:
 - Node.js 18+
 - [Sui CLI](https://docs.sui.io/build/install)
 - Sui Wallet browser extension
-- Free [Tatum API Key](https://dashboard.tatum.io)
 
 ### 1. Deploy the Move Contract
 
@@ -181,8 +178,6 @@ cp .env.example .env.local
 ```
 
 ```env
-NEXT_PUBLIC_TATUM_API_KEY=your_tatum_api_key
-NEXT_PUBLIC_TATUM_RPC_URL=https://sui-mainnet.gateway.tatum.io
 NEXT_PUBLIC_NETWORK=mainnet
 NEXT_PUBLIC_PACKAGE_ID=0xYOUR_PACKAGE_ID
 ```
@@ -240,7 +235,7 @@ npm run dev
 | Layer | Technology |
 |-------|-----------|
 | Blockchain | Sui (Move 2024) — Mainnet |
-| RPC Gateway | Tatum Sui Mainnet Endpoint |
+| RPC | Sui GraphQL RPC |
 | Blob Storage | Walrus Decentralized Storage |
 | Frontend | Next.js 14, React 18, TypeScript |
 | Wallet | Sui dApp Kit |

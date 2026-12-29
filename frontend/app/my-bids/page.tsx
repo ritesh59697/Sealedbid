@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Nav from "@/components/Nav";
 import { useCurrentAccount } from "@mysten/dapp-kit";
-import { fetchCommitments, fetchAuction } from "@/lib/tatum";
+import { fetchCommitments, fetchAuction } from "@/lib/sui";
 import Link from "next/link";
 import { mistToSui } from "@/lib/crypto";
 

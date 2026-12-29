@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import { useParams } from "next/navigation";
 import Nav from "@/components/Nav";
 import Countdown from "@/components/Countdown";
-import { fetchAuction, fetchCommitments } from "@/lib/tatum";
+import { fetchAuction, fetchCommitments, executeSigned } from "@/lib/sui";
 import { useSignAndExecuteTransaction, useCurrentAccount } from "@mysten/dapp-kit";
 import {
   buildCommitBidTx,
@@ -40,7 +40,7 @@ function getPhase(auction: AuctionData): Phase {
 export default function AuctionPage() {
   const { id } = useParams<{ id: string }>();
   const account = useCurrentAccount();
-  const { mutate: signAndExecute, isPending } = useSignAndExecuteTransaction();
+  const { mutate: signAndExecute, isPending } = useSignAndExecuteTransaction({ execute: executeSigned });
 
   const triggerSuccessConfetti = () => {
     confetti({

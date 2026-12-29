@@ -6,7 +6,7 @@
  */
 
 import { Transaction } from "@mysten/sui/transactions";
-import { PACKAGE_ID } from "./tatum";
+import { PACKAGE_ID } from "./sui";
 
 // Clock object ID is always this on Sui
 const CLOCK_ID = "0x6";

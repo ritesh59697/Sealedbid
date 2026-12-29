@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Nav from "@/components/Nav";
 import { useSignAndExecuteTransaction, useCurrentAccount } from "@mysten/dapp-kit";
+import { executeSigned } from "@/lib/sui";
 import { buildCreateAuctionTx } from "@/lib/transactions";
 import { suiToMist } from "@/lib/crypto";
 import confetti from "canvas-confetti";
@@ -23,7 +24,7 @@ const DURATION_OPTIONS = [
 export default function CreatePage() {
   const router  = useRouter();
   const account = useCurrentAccount();
-  const { mutate: signAndExecute, isPending } = useSignAndExecuteTransaction();
+  const { mutate: signAndExecute, isPending } = useSignAndExecuteTransaction({ execute: executeSigned });
 
   const [title,       setTitle]       = useState("");
   const [description, setDescription] = useState("");
@@ -298,7 +299,7 @@ export default function CreatePage() {
             </button>
 
             <p style={{ fontSize: 12, color: "var(--text-muted)", textAlign: "center" }}>
-              Transaction will be submitted to Sui via Tatum RPC.
+              Transaction will be sent to the Sui network.
             </p>
           </div>
         )}
